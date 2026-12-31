@@ -9,10 +9,18 @@ public class SprintLogApp {
         int totalMinutes = 0; // 오늘 기록한 학습 시간 합계
         int recordCount = 0; // 오늘 기록한 개수
 
+        int maxRecords = 10;
+        String[] titles = new String[maxRecords];
+        int[] typeCodes = new int[maxRecords];
+        int[] studyMinutes = new int[maxRecords];
+        char[] focusGrades = new char[maxRecords];
+        boolean[] publicFlags = new boolean[maxRecords];
+
         while (true) {
             System.out.println();
             System.out.println("1. 학습 기록 추가");
             System.out.println("2. 오늘 요약 보기");
+            System.out.println("3. 기록 목록 보기");
             System.out.println("0. 종료");
             System.out.print("메뉴를 고르세요: ");
             int menu = Integer.parseInt(sc.nextLine());
@@ -25,6 +33,10 @@ public class SprintLogApp {
 
             switch (menu) {
                 case 1 -> {
+                    if (recordCount == titles.length) { // 등록된 기능이 기록가능한 수 보다 많은 경우
+                        System.out.println("기록은" + titles.length + "개까지만 담을 수 있습니다.");
+                        continue;
+                    }
                     System.out.println("=== SprintLog ===");
                     System.out.print("오늘 공부한 내용: ");
                     String title = sc.nextLine();
@@ -81,6 +93,13 @@ public class SprintLogApp {
                     } else {
                         studyLevel = "맛보기 학습";
                     }
+
+                    titles[recordCount] = title;
+                    typeCodes[recordCount] = typeCode;
+                    studyMinutes[recordCount] = minutes;
+                    focusGrades[recordCount] = focusGrade;
+                    publicFlags[recordCount] = isPublic;
+
                     totalMinutes += minutes;
                     recordCount++;
 
@@ -135,6 +154,21 @@ public class SprintLogApp {
                         } else {
                             System.out.println("목표까지 남은 시간: " + (dailyGoalMinutes - totalMinutes) + "분");
                         }
+                    }
+                }
+                case 3 -> {
+                    if (recordCount == 0) { //등록된 기록이 없는 경우
+                        System.out.println("아직 오늘 기록이 없습니다.");
+                        continue;
+                    }
+                    System.out.println();
+                    System.out.println("[기록 목록]");
+                    for (int i = 0; i < recordCount; i++) {
+                        System.out.printf("%d. %s - %d분 (집중도: %C)", i+1, titles[i], studyMinutes[i], focusGrades[i]);
+                        if (publicFlags[i]) {
+                            System.out.print(" 공개");
+                        }
+                        System.out.println();
                     }
                 }
                 default -> System.out.println("없는 메뉴입니다. 다시 골라 주세요.");
